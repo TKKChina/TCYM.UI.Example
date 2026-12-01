@@ -153,6 +153,7 @@ namespace TCYM.UI.Example.Page.component.Glass
                 CreateComparisonSection(),
                 CreateSelectorSection(),
                 CreateVariableSection(),
+                CreateScrollbarWidthSection(),
                 CreateAnimationSection(),
                 CreateAdvancedMotionSection(),
                 CreateCodeSection(),

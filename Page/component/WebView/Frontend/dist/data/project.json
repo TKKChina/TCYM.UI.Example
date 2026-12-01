@@ -1,0 +1,4 @@
+{
+  "name": "TCYM 本地前端工程",
+  "features": ["ES Modules 模块", "独立 CSS / SVG", "fetch JSON 数据", "History 路由回退", "localStorage 便笺", "原生双向消息"]
+}

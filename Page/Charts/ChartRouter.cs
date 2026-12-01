@@ -3,9 +3,11 @@ using Page.Charts.Candlestick;
 using Page.Charts.Gauge;
 using Page.Charts.Graph;
 using Page.Charts.Lines;
+using Page.Charts.Map;
 using Page.Charts.Pie;
 using Page.Charts.Radar;
 using Page.Charts.Scatter;
+using Page.Charts.Sunburst;
 using Page.Charts.Tree;
 using Page.Charts.TreeMap;
 using TCYM.UI.Core.Routing;
@@ -16,7 +18,7 @@ namespace Page.Charts
     internal static class ChartRouter
     {
 
-        /// <summary>创建 Line、Bar、Pie、Gauge、Scatter、Candlestick、Radar、Graph、Tree 与 TreeMap 示例路由。</summary>
+        /// <summary>创建各类图表示例路由。</summary>
         /// <returns>按图表类型分组、按需加载各独立案例的路由器。</returns>
         internal static UIRouter Create()
         {
@@ -563,6 +565,62 @@ namespace Page.Charts
                     {
                         Id = "chart_treemap_gradient", Path = "gradient", Name = "映射为渐变色",
                         KeepAlive = false, Element = UIRoute.LazyLoad(TreeMapChartDemoPage.CreateGradient),
+                    },
+                ],
+            }];
+            routes = [.. routes, new UIRouteRecord
+            {
+                Id = "sunburst", Path = "sunbursts", Name = "Sunburst 旭日图", KeepAlive = false,
+                Element = UIRoute.LazyLoad(SunburstChartDemoPage.CreateClassics),
+                Children =
+                [
+                    new()
+                    {
+                        Id = "chart_sunburst_classics", Path = "classics", Name = "国学书目推荐",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(SunburstChartDemoPage.CreateClassics),
+                    },
+                    new()
+                    {
+                        Id = "chart_sunburst_land", Path = "land-resources", Name = "土地资源",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(SunburstChartDemoPage.CreateLandResources),
+                    },
+                    new()
+                    {
+                        Id = "chart_sunburst_healthcare", Path = "healthcare", Name = "医疗卫生机构",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(SunburstChartDemoPage.CreateHealthcare),
+                    },
+                    new()
+                    {
+                        Id = "chart_sunburst_books", Path = "book-distribution", Name = "书籍分布",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(SunburstChartDemoPage.CreateBookDistribution),
+                    },
+                ],
+            }];
+            routes = [.. routes, new UIRouteRecord
+            {
+                Id = "map", Path = "maps", Name = "Map 地图", KeepAlive = false,
+                Element = UIRoute.LazyLoad(MapChartDemoPage.CreateRoute),
+                Children =
+                [
+                    new()
+                    {
+                        Id = "chart_map_geo_route", Path = "geo-route", Name = "GEO路径图(SVG)",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(MapChartDemoPage.CreateRoute),
+                    },
+                    new()
+                    {
+                        Id = "chart_map_flight_seats", Path = "flight-seats", Name = "航班选座(SVG)",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(MapChartDemoPage.CreateFlightSeats),
+                    },
+                    new()
+                    {
+                        Id = "chart_map_china", Path = "china", Name = "全国地图",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(MapChartDemoPage.CreateChina),
+                    },
+                    new()
+                    {
+                        Id = "chart_map_chongqing", Path = "chongqing", Name = "重庆地图",
+                        KeepAlive = false, Element = UIRoute.LazyLoad(MapChartDemoPage.CreateChongqing),
                     },
                 ],
             }];

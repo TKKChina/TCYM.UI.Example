@@ -1,7 +1,9 @@
 using TCYM.UI.Core.Routing;
 using TCYM.UI.Example.Page.component.Button;
 using TCYM.UI.Example.Page.component.Cascader;
+using TCYM.UI.Example.Page.component.Collapse;
 using TCYM.UI.Example.Page.component.Dropdown;
+using TCYM.UI.Example.Page.component.Home;
 using TCYM.UI.Example.Page.component.Icon;
 using TCYM.UI.Example.Page.component.Menu;
 using TCYM.UI.Example.Page.component.Segmented;
@@ -65,6 +67,7 @@ namespace TCYM.UI.Example.Page.Layout
                     Element = UIRoute.LazyLoad(() => new UIView()),
                     Children =
                     [
+                        new() { Id = "demo_home", Path = "home", Name = "组件总览", Element = UIRoute.LazyLoad(() => new ComponentOverviewPage()) },
                         new() { Id = "demo_button", Path = "button", Name = "Button", Element = UIRoute.LazyLoad(() => new UIButtonDemo()), ShowLoading = true },
                         new() { Id = "demo_anchor", Path = "anchor", Name = "Anchor", Element = UIRoute.LazyLoad(() => new UIAnchorDemo()), ShowLoading = true },
                         new() { Id = "demo_float_button", Path = "float-button", Name = "FloatButton", Element = UIRoute.LazyLoad(() => new UIFloatButtonDemo()), ShowLoading = true },
@@ -78,6 +81,7 @@ namespace TCYM.UI.Example.Page.Layout
                         new() { Id = "demo_splitter", Path = "splitter", Name = "Splitter", Element = UIRoute.LazyLoad(() => new UISplitterDemo()), ShowLoading = true },
                         new() { Id = "demo_tabs", Path = "tabs", Name = "Tabs", Element = UIRoute.LazyLoad(() => new UITabsDemo()), ShowLoading = true },
                         new() { Id = "demo_carousel", Path = "carousel", Name = "Carousel", Element = UIRoute.LazyLoad(() => new UICarouselDemo()), KeepAlive = false, ShowLoading = true },
+                        new() { Id = "demo_collapse", Path = "collapse", Name = "Collapse 折叠面板", Element = UIRoute.LazyLoad(() => new UICollapseDemo()), ShowLoading = true },
                         new() { Id = "demo_pagination", Path = "pagination", Name = "Pagination", Element = UIRoute.LazyLoad(() => new UIPaginationDemo()), ShowLoading = true },
                         new() { Id = "demo_select", Path = "select", Name = "Select", Element = UIRoute.LazyLoad(() => new UISelectDemo()), ShowLoading = true },
                         new() { Id = "demo_tree_select", Path = "tree-select", Name = "TreeSelect", Element = UIRoute.LazyLoad(() => new UITreeSelectDemo()), ShowLoading = true },
@@ -110,7 +114,7 @@ namespace TCYM.UI.Example.Page.Layout
                         new() { Id = "demo_virtual_scroll_view", Path = "virtual-scroll-view", Name = "VirtualScrollView", Element = UIRoute.LazyLoad(() => new UIVirtualScrollViewDemo()), ShowLoading = true },
                         new() { Id = "demo_file_picker", Path = "file-picker", Name = "FilePicker", Element = UIRoute.LazyLoad(() => new UIFilePickerDemo()), ShowLoading = true },
                         new() { Id = "demo_sdl3", Path = "sdl3", Name = "SDL3", Element = UIRoute.LazyLoad(() => new UISdl3FeaturesDemo()), ShowLoading = true },
-                        // 网页及其异步事件归当前页面所有；离页时释放，重新进入会创建独立的新实例。
+                        // 离页会释放当前子示例与浏览器；重新进入时不能复用已释放的页面。
                         new() { Id = "demo_web_view", Path = "web-view", Name = "WebView 网页视图", Element = UIRoute.LazyLoad(() => new UIWebViewDemo()), KeepAlive = false, ShowLoading = true },
                         new() { Id = "demo_gamepad", Path = "gamepad", Name = "Gamepad", Element = UIRoute.LazyLoad(() => new UIGamepadDemo()), ShowLoading = true },
                         new() { Id = "demo_usb_camera", Path = "usb-camera", Name = "UsbCamera", Element = UIRoute.LazyLoad(() => new UIUsbCameraDemo()), ShowLoading = true }

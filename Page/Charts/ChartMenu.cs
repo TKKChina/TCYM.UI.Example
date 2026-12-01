@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using TCYM.UI.Core;
 using TCYM.UI.Core.Routing;
+using TCYM.UI.Example.Page.component.Home;
 using TCYM.UI.Elements;
 using TCYM.UI.Elements.Menu;
 using TCYM.UI.Helpers;
@@ -131,12 +132,31 @@ namespace Page.Charts
                             new("chart_treemap_parent", "显示父层级"),
                             new("chart_treemap_gradient", "映射为渐变色"),
                         }, new UIBadge { CountText = "NEW", ShowOutline = false, BadgeColor = ColorHelper.ParseColor("#34f50d") }),
+                        MenuItem.Group("group-sunburst", "Sunburst 旭日图", new List<MenuItem>
+                        {
+                            MenuItem.Divider("group-sunburst-divider-top"),
+                            new("chart_sunburst_classics", "国学书目推荐"),
+                            new("chart_sunburst_land", "土地资源"),
+                            new("chart_sunburst_healthcare", "医疗卫生机构"),
+                            new("chart_sunburst_books", "书籍分布"),
+                        }, new UIBadge { CountText = "NEW", ShowOutline = false, BadgeColor = ColorHelper.ParseColor("#34f50d") }),
+                        MenuItem.Group("group-map", "Map 地图", new List<MenuItem>
+                        {
+                            MenuItem.Divider("group-map-divider-top"),
+                            new("chart_map_geo_route", "GEO路径图(SVG)"),
+                            new("chart_map_flight_seats", "航班选座(SVG)"),
+                            new("chart_map_china", "全国地图"),
+                            new("chart_map_chongqing", "重庆地图"),
+                        }, new UIBadge { CountText = "NEW", ShowOutline = false, BadgeColor = ColorHelper.ParseColor("#34f50d") }),
                         MenuItem.Divider("charts-navigation-divider-bottom"),
                         new("app", "返回上一级") { Icon = "&#xe7ed;", Danger = true }
                     },
-                    OnSelect = (keys, item) =>
+                    OnSelect = (_, item) =>
                     {
-                        UIRouterNavigator.NavigateById(keys[0]);
+                        if (item.Key == "app")
+                            UIRouterNavigator.Navigate(ComponentOverviewCatalog.AppHomePath);
+                        else
+                            UIRouterNavigator.NavigateById(item.Key);
                     },
                 },
             };

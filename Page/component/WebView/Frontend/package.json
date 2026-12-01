@@ -1,0 +1,6 @@
+{
+  "name": "tcym-webview-local-site-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "check": "node --check src/assets/main.js && node --check src/assets/bridge.js" }
+}

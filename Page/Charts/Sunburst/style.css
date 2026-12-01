@@ -1,0 +1,78 @@
+/* 旭日图案例沿用 Lines 的标题、说明和预览卡片布局。 */
+.sunburst-chart-demo {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    padding-right: 8px;
+    padding-bottom: 22px;
+}
+
+.sunburst-chart-demo-title {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.9);
+}
+
+.sunburst-chart-demo-subtitle {
+    width: 100%;
+    min-height: 24px;
+    margin-top: 4px;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.72);
+}
+
+.sunburst-chart-demo-description {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px solid #bae0ff;
+    border-radius: 7px;
+    background: #e6f4ff;
+    color: #0958d9;
+    font-size: 13px;
+}
+
+.sunburst-chart-preview-card {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px 16px 16px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.sunburst-chart-card-title {
+    width: 100%;
+    min-height: 24px;
+    font-size: 15px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.86);
+}
+
+.sunburst-chart-preview-help {
+    width: 100%;
+    min-height: 22px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.58);
+}
+
+.sunburst-chart-preview-scroll {
+    width: 100%;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.sunburst-chart-canvas {
+    width: 100%;
+    height: 590px;
+}

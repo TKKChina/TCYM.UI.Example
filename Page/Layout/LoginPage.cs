@@ -1,6 +1,7 @@
 using TCYM.UI.Binding;
 using TCYM.UI.Core;
 using TCYM.UI.Core.Routing;
+using TCYM.UI.Example.Page.component.Home;
 using TCYM.UI.Elements;
 using TCYM.UI.Elements.Input;
 using TCYM.UI.Elements.Message;
@@ -239,7 +240,7 @@ namespace TCYM.UI.Example.Page.Layout
 
             UISystem.Manager?.GetElementById<UICaptionBar>("demo-caption-bar")?.RemoveClass("login-caption-bar");
             UIMessage.Success("登录成功");
-            UIRouterNavigator.Navigate("/app/demo", replace: true);
+            UIRouterNavigator.Navigate(ComponentOverviewCatalog.AppHomePath, replace: true);
             UISystem.SetWindowSize(1620, 900);
         }
     }

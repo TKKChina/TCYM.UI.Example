@@ -1,0 +1,41 @@
+<Project>
+  <PropertyGroup>
+    <_TCYMRuntimeSecurityImported>true</_TCYMRuntimeSecurityImported>
+  </PropertyGroup>
+  <!-- CVE-2026-111497：更新构建输入本身，不关闭 NuGet 审核，也不修改本机 SDK/缓存。
+       框架元数据先于 Linux zlib 兼容层读取；新 SDK 的更高补丁版本保持不变。 -->
+  <ItemGroup>
+    <KnownFrameworkReference Update="@(KnownFrameworkReference)">
+      <LatestRuntimeFrameworkVersion Condition="'%(KnownFrameworkReference.TargetFramework)' == 'net8.0' and $([MSBuild]::VersionLessThan('%(KnownFrameworkReference.LatestRuntimeFrameworkVersion)', '8.0.33'))">8.0.33</LatestRuntimeFrameworkVersion>
+      <LatestRuntimeFrameworkVersion Condition="'%(KnownFrameworkReference.TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(KnownFrameworkReference.LatestRuntimeFrameworkVersion)', '10.0.14'))">10.0.14</LatestRuntimeFrameworkVersion>
+    </KnownFrameworkReference>
+    <KnownRuntimePack Update="@(KnownRuntimePack)">
+      <LatestRuntimeFrameworkVersion Condition="'%(KnownRuntimePack.TargetFramework)' == 'net8.0' and $([MSBuild]::VersionLessThan('%(KnownRuntimePack.LatestRuntimeFrameworkVersion)', '8.0.33'))">8.0.33</LatestRuntimeFrameworkVersion>
+      <LatestRuntimeFrameworkVersion Condition="'%(KnownRuntimePack.TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(KnownRuntimePack.LatestRuntimeFrameworkVersion)', '10.0.14'))">10.0.14</LatestRuntimeFrameworkVersion>
+    </KnownRuntimePack>
+    <KnownAppHostPack Update="@(KnownAppHostPack)">
+      <AppHostPackVersion Condition="'%(KnownAppHostPack.TargetFramework)' == 'net8.0' and $([MSBuild]::VersionLessThan('%(KnownAppHostPack.AppHostPackVersion)', '8.0.33'))">8.0.33</AppHostPackVersion>
+      <AppHostPackVersion Condition="'%(KnownAppHostPack.TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(KnownAppHostPack.AppHostPackVersion)', '10.0.14'))">10.0.14</AppHostPackVersion>
+    </KnownAppHostPack>
+  </ItemGroup>
+
+  <!-- 已还原的 ILCompiler.targets 会再次写入编译器版本，必须在 SDK 解析依赖前补齐下限。 -->
+  <Target Name="TCYMSecureNativeAotPacks" BeforeTargets="ProcessFrameworkReferences">
+    <PropertyGroup>
+      <_TCYMRuntimeSecurityMinimum Condition="'$(TargetFramework)' == 'net8.0'">8.0.33</_TCYMRuntimeSecurityMinimum>
+      <_TCYMRuntimeSecurityMinimum Condition="'$(TargetFramework)' == 'net10.0'">10.0.14</_TCYMRuntimeSecurityMinimum>
+    </PropertyGroup>
+    <Error Condition="'$(_TCYMRuntimeSecurityMinimum)' != '' and '$(RuntimeFrameworkVersion)' != '' and $([MSBuild]::VersionLessThan('$(RuntimeFrameworkVersion)', '$(_TCYMRuntimeSecurityMinimum)'))"
+      Text="RuntimeFrameworkVersion must be at least $(_TCYMRuntimeSecurityMinimum) for $(TargetFramework) (CVE-2026-111497)." />
+    <ItemGroup Condition="'$(_TCYMRuntimeSecurityMinimum)' != ''">
+      <KnownILCompilerPack Update="@(KnownILCompilerPack)"
+        Condition="'%(TargetFramework)' == '$(TargetFramework)' and $([MSBuild]::VersionLessThan('%(ILCompilerPackVersion)', '$(_TCYMRuntimeSecurityMinimum)'))">
+        <ILCompilerPackVersion>$(_TCYMRuntimeSecurityMinimum)</ILCompilerPackVersion>
+      </KnownILCompilerPack>
+      <KnownILLinkPack Update="@(KnownILLinkPack)"
+        Condition="'%(TargetFramework)' == '$(TargetFramework)' and $([MSBuild]::VersionLessThan('%(ILLinkPackVersion)', '$(_TCYMRuntimeSecurityMinimum)'))">
+        <ILLinkPackVersion>$(_TCYMRuntimeSecurityMinimum)</ILLinkPackVersion>
+      </KnownILLinkPack>
+    </ItemGroup>
+  </Target>
+</Project>

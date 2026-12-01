@@ -337,6 +337,7 @@ namespace TCYM.UI.Example.Page.component.Select
                         ShowSearch = true,
                         OptionItemHeight = 22,
                         VirtualScroll = true,
+                        ShowDropdownHorizontalScrollbar = false,
                         Style = new UpdateUIStyle { Width = 200, Height = 30 }
                     },
                 }

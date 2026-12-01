@@ -1008,6 +1008,66 @@
   to { filter: hue-rotate(160deg) saturate(1.5) blur(2px) drop-shadow(6px 8px 4px #0f172a66); }
 }
 
+/* 滚动条关键字只控制显示策略，收细与延迟隐藏沿用 UIScrollView 的现有逻辑。 */
+.css-scrollbar-width-status {
+  width: 100%;
+  min-height: 28px;
+  color: #475569;
+  font-size: 12px;
+}
+.css-scrollbar-width-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.css-scrollbar-width-card {
+  width: calc(33.333% - 10px);
+  min-width: 220px;
+  padding: 14px;
+  border: 1px solid #dbe2ee;
+  border-radius: 12px;
+  background: #f4f6ff;
+}
+.css-scrollbar-width-sample {
+  width: 100%;
+  height: 160px;
+  margin-top: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: auto;
+}
+.css-scrollbar-width-auto { scrollbar-width: auto; }
+.css-scrollbar-width-thin { scrollbar-width: thin; }
+.css-scrollbar-width-none { scrollbar-width: none; }
+/* 顺序为滑块色、轨道色；auto 恢复各控件原有的 C# 配色，不改变宽度和自动行为。 */
+.css-scrollbar-color-blue { scrollbar-color: #2563eb #dbeafe; }
+.css-scrollbar-color-green { scrollbar-color: #059669 #d1fae5; }
+.css-scrollbar-color-purple { scrollbar-color: #9333ea #f3e8ff; }
+.css-scrollbar-color-auto { scrollbar-color: auto; }
+.css-scrollbar-width-content {
+  width: 540px;
+  height: 420px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.css-scrollbar-width-item {
+  width: 100%;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #334155;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .glass-code-editor {
   width: 100%;
   height: 650px;

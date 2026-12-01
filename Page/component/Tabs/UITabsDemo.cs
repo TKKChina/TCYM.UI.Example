@@ -1,6 +1,7 @@
 ﻿using SkiaSharp;
 using TCYM.UI.Core;
 using TCYM.UI.Elements;
+using TCYM.UI.Elements.Input;
 using TCYM.UI.Elements.Message;
 using TCYM.UI.Elements.Tabs;
 using TCYM.UI.Helpers;
@@ -100,8 +101,14 @@ namespace TCYM.UI.Example.Page.component.Tabs
                     Items = new List<TabItem>
                     {
                         new TabItem("overview", "概览", CreatePane("项目概览", "通过标签组织同级信息内容。", "活跃模块 12", SKColor.Parse("#F3F9FF"))),
-                        new TabItem("analytics", "分析", CreatePane("数据分析", "切换不同内容区域而无需离开页面。", "今日新增 8", SKColor.Parse("#F6FFF7"))),
-                        new TabItem("history", "历史", CreatePane("操作历史", "适合分组呈现多个上下文视图。", "记录 124条", SKColor.Parse("#FFF9F2"))),
+                        new TabItem("analytics", "分析")
+                        {
+                            ContentFactory = static () => CreatePane("数据分析", "切换不同内容区域而无需离开页面。", "今日新增 8", SKColor.Parse("#F6FFF7")),
+                        },
+                        new TabItem("history", "历史")
+                        {
+                            ContentFactory = static () => CreatePane("操作历史", "适合分组呈现多个上下文视图。", "记录 124条", SKColor.Parse("#FFF9F2")),
+                        },
                     }
                 };
 
@@ -193,6 +200,7 @@ namespace TCYM.UI.Example.Page.component.Tabs
             {
                 ClassName = new List<string> { "tabs-demo-card" };
 
+                var task = new TabItem("task", "任务", CreatePane("待办任务", "查看当前待办事项。", "待处理 3 项", SKColor.Parse("#FFF9F2"))) { Badge = 3 };
                 var tabs = new UITabs
                 {
                     ClassName = new List<string> { "tabs-showcase", "tabs-state-theme" },
@@ -213,7 +221,7 @@ namespace TCYM.UI.Example.Page.component.Tabs
                     Items = new List<TabItem>
                     {
                         new TabItem("message", "消息", CreatePane("消息中心", "角标可以表示通知数量。", "未读 12 条", SKColor.Parse("#F3FFF8"))) { Badge = 12 },
-                        new TabItem("task", "任务", CreatePane("待办任务", "禁用前也可以参与排序与分组。", "待处理 3 项", SKColor.Parse("#FFF9F2"))) { Badge = 3 },
+                        task,
                         new TabItem("archive", "归档", CreatePane("归档区", "禁用状态不会响应点击。", "Locked", SKColor.Parse("#F5F5F5"))) { Disabled = true },
                     }
                 };
@@ -222,13 +230,20 @@ namespace TCYM.UI.Example.Page.component.Tabs
                 {
                     new UILabel
                     {
-                        Text = "角标与禁用",
+                        Text = "角标、禁用与显示",
                         ClassName = new List<string> { "tabs-card-title", "label-orange" }
                     },
                     new UILabel
                     {
                         Text = "通过 Badge 表示数量，通过 Disabled 控制不可交互标签。适合消息中心、待办列表等场景。",
                         ClassName = new List<string> { "tabs-card-desc" }
+                    },
+                    new UISwitch
+                    {
+                        DefaultChecked = true,
+                        CheckedChildren = "任务可见",
+                        UnCheckedChildren = "任务隐藏",
+                        OnChange = isChecked => task.IsShow = isChecked,
                     },
                     tabs,
                 };

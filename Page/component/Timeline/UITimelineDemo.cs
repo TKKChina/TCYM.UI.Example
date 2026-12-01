@@ -45,55 +45,72 @@ namespace TCYM.UI.Example.Page.component.Timeline
             internal BasicSection()
             {
                 ClassName = "timeline-demo-card";
+                var outlined = new UITimeline
+                {
+                    ClassName = new() { UITimeline.RootClassName, "timeline-component" },
+                    Items =
+                    [
+                        new TimelineItem("创建服务站点 2026-08-17") { Key = "site-created" },
+                        new TimelineItem("解决初始网络问题 2026-08-17")
+                        {
+                            Key = "network-fixed",
+                            Color = ColorHelper.ParseColor("#52c41a"),
+                        },
+                        new TimelineItem("技术测试")
+                        {
+                            Key = "testing",
+                            Color = ColorHelper.ParseColor("#faad14"),
+                        },
+                        new TimelineItem("网络问题已处理")
+                        {
+                            Key = "resolved",
+                            Color = ColorHelper.ParseColor("#ff4d4f"),
+                        },
+                    ],
+                };
+                var filled = new UITimeline
+                {
+                    ClassName = new() { UITimeline.RootClassName, "timeline-component" },
+                    Mode = TimelineMode.End,
+                    Variant = TimelineVariant.Filled,
+                    PrimaryColor = ColorHelper.ParseColor("#722ed1"),
+                    Items =
+                    [
+                        new TimelineItem("收集需求") { Key = "requirements" },
+                        new TimelineItem("完成交互设计") { Key = "design" },
+                        new TimelineItem("进入开发阶段") { Key = "development" },
+                        new TimelineItem("交付验收") { Key = "delivery" },
+                    ],
+                };
+                var clickStatus = new UILabel
+                {
+                    Text = "尚未点击节点",
+                    ClassName = "timeline-state-label",
+                    Wrap = true,
+                    Style = new UpdateUIStyle { MarginTop = 12 },
+                };
+                outlined.OnItemClick += item =>
+                    clickStatus.Text = $"OnItemClick 收到 {item.Key} · {item.Content.Text}";
+                filled.OnItemClickAsync += item =>
+                {
+                    clickStatus.Text = $"OnItemClickAsync 收到 {item.Key} · {item.Content.Text}";
+                    return Task.CompletedTask;
+                };
+
                 Children =
                 [
                     CreateSectionTitle("基础用法与颜色"),
-                    CreateSectionDescription("默认使用 Outlined 节点；每一项都可以通过 Color 设置独立的状态颜色。Filled 则使用实心节点。"),
+                    CreateSectionDescription("Outlined 使用空心圆点，Filled 使用实心圆点。点击圆点或文字可查看回调收到的节点。"),
                     new UIView
                     {
                         ClassName = "timeline-demo-grid",
                         Children =
                         [
-                            CreatePanel(
-                                "Outlined",
-                                new UITimeline
-                                {
-                                    ClassName = new() { UITimeline.RootClassName, "timeline-component" },
-                                    Items =
-                                    [
-                                        new TimelineItem("创建服务站点 2026-08-17"),
-                                        new TimelineItem("解决初始网络问题 2026-08-17")
-                                        {
-                                            Color = ColorHelper.ParseColor("#52c41a"),
-                                        },
-                                        new TimelineItem("技术测试")
-                                        {
-                                            Color = ColorHelper.ParseColor("#faad14"),
-                                        },
-                                        new TimelineItem("网络问题已处理")
-                                        {
-                                            Color = ColorHelper.ParseColor("#ff4d4f"),
-                                        },
-                                    ],
-                                }),
-                            CreatePanel(
-                                "Filled / End",
-                                new UITimeline
-                                {
-                                    ClassName = new() { UITimeline.RootClassName, "timeline-component" },
-                                    Mode = TimelineMode.End,
-                                    Variant = TimelineVariant.Filled,
-                                    PrimaryColor = ColorHelper.ParseColor("#722ed1"),
-                                    Items =
-                                    [
-                                        new TimelineItem("收集需求"),
-                                        new TimelineItem("完成交互设计"),
-                                        new TimelineItem("进入开发阶段"),
-                                        new TimelineItem("交付验收"),
-                                    ],
-                                }),
+                            CreatePanel("Outlined · OnItemClick", outlined),
+                            CreatePanel("Filled / End · OnItemClickAsync", filled),
                         ],
                     },
+                    clickStatus,
                 ];
             }
         }

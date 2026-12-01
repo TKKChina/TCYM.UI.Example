@@ -1,8 +1,8 @@
 using TCYM.UI.Core;
 using TCYM.UI.Core.Routing;
-using Page.Charts;
 using TCYM.UI.Elements;
 using TCYM.UI.Elements.Message;
+using TCYM.UI.Example.Page.component.Home;
 
 namespace TCYM.UI.Example.Page.Layout
 {
@@ -13,80 +13,29 @@ namespace TCYM.UI.Example.Page.Layout
         {
             var router = Router.Create();
             ClassName = "main-view";
+            var menu = new Menu
+            {
+                SelectChange = (_, item) =>
+                {
+                    if (item.Key == "logout")
+                        Logout();
+                    else if (ComponentOverviewCatalog.FindPath(item.Key) is { } path)
+                        UIRouterNavigator.Navigate(path);
+                }
+            };
+            router.OnRouteChanged += args =>
+            {
+                if (ComponentOverviewCatalog.FindMenuKey(args.ToPath) is { } key)
+                    menu.SelectItem(key);
+            };
             Children =
             [
-                new Menu
-                {
-                    SelectChange = (keys, item) =>
-                    {
-                        if (item.Key == "logout")
-                        {
-                            Logout();
-                            return;
-                        }
-                        var path = item.Key switch
-                        {
-                            "button" => "/demo/button",
-                            "icon" => "/demo/icon",
-                            "label" => "/demo/label",
-                            "glass" => "/demo/glass",
-                            "image" => "/demo/image",
-                            "menu" => "/demo/menu",
-                            "segmented" => "/demo/segmented",
-                            "slider" => "/demo/slider",
-                            "splitter" => "/demo/splitter",
-                            "tabs" => "/demo/tabs",
-                            "carousel" => "/demo/carousel",
-                            "pagination" => "/demo/pagination",
-                            "dropdown" => "/demo/dropdown",
-                            "select" => "/demo/select",
-                            "treeSelect" => "/demo/tree-select",
-                            "cascader" => "/demo/cascader",
-                            "checkbox" => "/demo/checkbox",
-                            "radio" => "/demo/radio",
-                            "datepicker" => "/demo/datepicker",
-                            "timePicker" => "/demo/time-picker",
-                            "colorPicker" => "/demo/color-picker",
-                            "switch" => "/demo/switch",
-                            "input" => "/demo/input",
-                            "autocomplete" => "/demo/autocomplete",
-                            "binding" => "/demo/binding",
-                            "codeEditor" => "/demo/code-editor",
-                            "badge" => "/demo/badge",
-                            "tooltip" => "/demo/tooltip",
-                            "floatbutton" => "/demo/float-button",
-                            "tag" => "/demo/tag",
-                            "tree" => "/demo/tree",
-                            "table" => "/demo/table",
-                            "timeline" => "/demo/timeline",
-                            "svg" => "/demo/svg",
-                            "message" => "/demo/message",
-                            "loading" => "/demo/loading",
-                            "notification" => "/demo/notification",
-                            "popconfirm" => "/demo/popconfirm",
-                            "modal" => "/demo/modal",
-                            "progress" => "/demo/progress",
-                            "chart" => "/charts",
-                            "virtualScrollView" => "/demo/virtual-scroll-view",
-                            "filePicker" => "/demo/file-picker",
-                            "sdl3" => "/demo/sdl3",
-                            "webView" => "/demo/web-view",
-                            "gamepad" => "/demo/gamepad",
-                            "usbCamera" => "/demo/usb-camera",
-                            "watermark" => "/demo/watermark",
-                            "anchor" => "/demo/anchor",
-                            _ => "/demo/button"
-                        };
-                        UIRouterNavigator.Navigate(path);
-                    }
-                },
+                menu,
                 new UIRouterView(router)
                 {
-                   ClassName = "router-view"
+                    ClassName = "router-view"
                 }
             ];
-
-            //router.ReplaceById("demo_button");
         }
 
         /// <summary>退出登录，并在登录页显示后释放尚未使用的图表预加载页。</summary>

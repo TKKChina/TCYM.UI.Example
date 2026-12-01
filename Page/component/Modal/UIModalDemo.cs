@@ -400,7 +400,7 @@ namespace TCYM.UI.Example.Page.component.Modal
             UIModal.Show(new ModalConfig
             {
                 Title = "品牌化样式",
-                Content = "通过 Style / BodyStyle / TitleStyle 可以为不同业务定制差异化的视觉风格。",
+                Content = "设置已保存，将应用于本工作区。",
                 OkText = "我知道了",
                 HideFooter = false,
                 Width = 460,
@@ -417,6 +417,11 @@ namespace TCYM.UI.Example.Page.component.Modal
                 {
                     Color = ColorHelper.ParseColor("#f8fafc"),
                     FontSize = 18,
+                },
+                ContentStyle = new UpdateUIStyle
+                {
+                    Color = ColorHelper.ParseColor("#cbd5e1"),
+                    FontWeight = 600,
                 },
                 BodyStyle = new DefaultUIStyle
                 {

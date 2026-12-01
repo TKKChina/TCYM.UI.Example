@@ -1,0 +1,10 @@
+{
+  "files": [
+    "assets/bridge.js",
+    "assets/logo.svg",
+    "assets/main.js",
+    "assets/site.css",
+    "data/project.json",
+    "index.html"
+  ]
+}

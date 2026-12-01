@@ -258,3 +258,30 @@
   width: 420px;
   height: 34px;
 }
+
+.binding-demo-view .binding-relative-scope {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.binding-demo-view .binding-collapse-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.binding-demo-view .binding-collapse-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+  font-family: TCYMIconFont;
+  color: #1677ff;
+}
+
+.binding-demo-view .binding-collapse-icon-expanded {
+  color: #389e0d;
+  transform: rotate(90deg);
+}

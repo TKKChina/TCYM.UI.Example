@@ -14,7 +14,7 @@ namespace TCYM.UI.Example.Page.component.Binding;
 /// 展示 Binding V2 的页面。
 /// 本类只负责组件组合和 Binding 声明；状态、样例数据与 Converter 均位于独立文件中。
 /// </summary>
-internal sealed class UIBindingDemo : UIScrollView
+internal sealed partial class UIBindingDemo : UIScrollView
 {
     /// <summary>页面专用样式的嵌入资源路径。</summary>
     private const string DemoCssPath =
@@ -48,6 +48,9 @@ internal sealed class UIBindingDemo : UIScrollView
                 ClassName = new List<string> { "binding-demo-desc" }
             },
             CreateViewBindingCard(),
+            CreateRelativeContextCard(),
+            CreateElementSourceCard(),
+            CreateCollapseAncestorCard(),
             CreateAutomaticPropertyCard(),
             CreateBasePropertyBindingCard(),
             CreateStylePropertyBindingCard(),
@@ -353,6 +356,21 @@ internal sealed class UIBindingDemo : UIScrollView
                 ClassName = new List<string> { "binding-code-hint" }
             },
             controlsGrid,
+            new UILabel
+            {
+                ClassName = "binding-result binding-result-neutral",
+                Binding = new()
+                {
+                    new()
+                    {
+                        TargetProperty = UILabel.TextProperty,
+                        SourceProperty = (BindingDemoViewModel vm) => vm.Enabled || vm.Accepted,
+                        Convert = static (value, _, _) => value is true
+                            ? "Enabled || Accepted：至少一项开启"
+                            : "Enabled || Accepted：两项均关闭"
+                    }
+                }
+            },
             new UILabel
             {
                 ClassName = new List<string> { "binding-result", "binding-result-primary" },

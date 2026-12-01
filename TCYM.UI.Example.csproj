@@ -181,20 +181,34 @@
     <EmbeddedResource Include="Page\Charts\Graph\style.css" />
     <EmbeddedResource Include="Page\Charts\Radar\style.css" />
     <EmbeddedResource Include="Page\Charts\Tree\style.css" />
+    <EmbeddedResource Include="Page\Charts\Sunburst\style.css" />
+    <EmbeddedResource Include="Page\Charts\Map\style.css;Page\Charts\Map\Assets\*.svg;Assets\Map\*.json" />
     <EmbeddedResource Include="Page\component\Cascader\style.css" />
+    <EmbeddedResource Include="Page\component\Collapse\style.css" />
     <EmbeddedResource Include="Page\component\Glass\import-demo.css" />
+    <EmbeddedResource Include="Page\component\Home\style.css" />
     <EmbeddedResource Include="Page\component\Loading\style.css" />
     <EmbeddedResource Include="Page\component\Popconfirm\style.css" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="TCYM.UI" Version="0.1.1.25" GeneratePathProperty="true" />
-    <PackageReference Include="TCYM.UI.Chart" Version="0.1.1.26" />
-    <PackageReference Include="TCYM.UI.WebView" Version="0.1.1.1" />
+    <PackageReference Include="TCYM.UI" Version="0.1.1.26" GeneratePathProperty="true" />
+    <PackageReference Include="TCYM.UI.Chart" Version="0.1.1.27" />
+    <PackageReference Include="TCYM.UI.WebView" Version="0.1.1.2" />
   </ItemGroup>
 
   <ItemGroup>
     <None Remove="Page\Charts\TreeMap\style.css;Page\Charts\TreeMap\Assets\**\*;Page\component\Autocomplete\style.css;Page\component\WebView\style.css;Page\component\WebView\home.html;Page\component\WebView\next.html" />
     <EmbeddedResource Include="Page\Charts\TreeMap\style.css;Page\Charts\TreeMap\Assets\**\*;Page\component\Autocomplete\style.css;Page\component\WebView\style.css;Page\component\WebView\home.html;Page\component\WebView\next.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Page\component\WebView\Frontend\dist\**\*;Page\component\WebView\Frontend\dist.zip" />
+    <None Include="Page\component\WebView\Frontend\dist\**\*"
+          TargetPath="WebViewFrontend\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Page\component\WebView\Frontend\dist.zip"
+                      LogicalName="TCYM.UI.Example.WebViewFrontend.zip" WithCulture="false" />
   </ItemGroup>
 
   <!-- 兼容 TCYM.UI 0.1.1.24 普通 Debug 的原生资产选择；新包中的同名目标会统一接管。 -->
@@ -221,4 +235,6 @@
     </ItemGroup>
   </Target>
 
+  <Import Project="Build/Runtime.Security.targets" />
+  <Import Project="Build/WebView.LocalSite.NativeAot.targets" />
 </Project>

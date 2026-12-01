@@ -1,0 +1,79 @@
+<Project>
+  <!--
+    Example 的构建兼容层：AotAnywhere 1.0.4 的 Linux 直接链接会删除 .NET 8 所需的 -lz，
+    而 Zig 的交叉 sysroot 不带 zlib。这里只补标准 zlib ABI 的静态库，不替换托管压缩实现，
+    不修改 SDK/NuGet 缓存，也不向 TCYM.UI.WebView 的 NuGet 依赖中添加运行时包。
+    .NET 10 已由自身 NativeAOT runtime pack 提供 libz.a，普通 SDK 链接也不走此分支。
+  -->
+  <PropertyGroup>
+    <_TCYMWebViewNeedsLinuxZlib Condition="'$(TargetFramework)' == 'net8.0' and '$(PublishAot)' == 'true' and $(RuntimeIdentifier.StartsWith('linux-')) and '$(AotAnywherePackageVersion)' == '1.0.4'">true</_TCYMWebViewNeedsLinuxZlib>
+  </PropertyGroup>
+
+  <!-- 版本及包名均由当前 SDK 元数据决定，不枚举缓存、不静默选择另一 RID/版本。 -->
+  <ItemGroup Condition="'$(_TCYMWebViewNeedsLinuxZlib)' == 'true'">
+    <_TCYMWebViewZlibFramework Include="@(KnownFrameworkReference->WithMetadataValue('RuntimeFrameworkName', 'Microsoft.NETCore.App')->WithMetadataValue('TargetFramework', 'net10.0'))" />
+    <_TCYMWebViewZlibCompiler Include="@(KnownILCompilerPack->WithMetadataValue('TargetFramework', 'net10.0'))" />
+  </ItemGroup>
+  <!-- PackageDownload 仅准备构建输入，不加入产品托管依赖；显式指定静态库时不下载兼容包。 -->
+  <ItemGroup Condition="'$(_TCYMWebViewNeedsLinuxZlib)' == 'true' and '$(TCYMWebViewLinuxZlibArchive)' == '' and '@(_TCYMWebViewZlibCompiler)' != '' and '@(_TCYMWebViewZlibFramework)' != ''">
+    <PackageDownload Include="@(_TCYMWebViewZlibCompiler->Metadata('ILCompilerRuntimePackNamePattern')->Replace('**RID**', '$(RuntimeIdentifier)')->ToLowerInvariant())"
+      Version="[@(_TCYMWebViewZlibFramework->'%(LatestRuntimeFrameworkVersion)')]">
+      <TargetFramework>$(TargetFramework)</TargetFramework>
+    </PackageDownload>
+  </ItemGroup>
+
+  <!-- 必须早于 SetupOSSpecificProps，保证它把静态库纳入 LinkerArg 及增量链接输入。 -->
+  <Target Name="TCYMWebViewResolveLinuxZlib" BeforeTargets="SetupOSSpecificProps"
+    Condition="'$(_TCYMWebViewNeedsLinuxZlib)' == 'true' and '$(_AotAnywhereDirectLinkActive)' == 'true'">
+    <PropertyGroup>
+      <_TCYMWebViewZlibVersion>@(_TCYMWebViewZlibFramework->'%(LatestRuntimeFrameworkVersion)')</_TCYMWebViewZlibVersion>
+      <_TCYMWebViewZlibPackPattern>@(_TCYMWebViewZlibCompiler->'%(ILCompilerRuntimePackNamePattern)')</_TCYMWebViewZlibPackPattern>
+      <_TCYMWebViewZlibPackId Condition="'$(_TCYMWebViewZlibPackPattern)' != ''">$([System.String]::Copy('$(_TCYMWebViewZlibPackPattern)').Replace('**RID**', '$(RuntimeIdentifier)').ToLowerInvariant())</_TCYMWebViewZlibPackId>
+    </PropertyGroup>
+    <Error Condition="'$(TCYMWebViewLinuxZlibArchive)' == '' and ('$(_TCYMWebViewZlibPackId)' == '' or '$(_TCYMWebViewZlibVersion)' == '' or '$(NuGetPackageRoot)' == '')"
+      Text="无法从当前 SDK 确定 .NET 10 NativeAOT zlib 构建包。请使用支持 net10.0 的 SDK，或显式设置 TCYMWebViewLinuxZlibArchive。" />
+    <PropertyGroup>
+      <_TCYMWebViewZlibPackRoot Condition="'$(_TCYMWebViewZlibPackId)' != '' and '$(_TCYMWebViewZlibVersion)' != '' and '$(NuGetPackageRoot)' != ''">$([System.IO.Path]::Combine('$(NuGetPackageRoot)', '$(_TCYMWebViewZlibPackId)', '$(_TCYMWebViewZlibVersion)'))</_TCYMWebViewZlibPackRoot>
+      <_TCYMWebViewDefaultZlibArchive Condition="'$(_TCYMWebViewZlibPackRoot)' != ''">$([System.IO.Path]::Combine('$(_TCYMWebViewZlibPackRoot)', 'runtimes', '$(RuntimeIdentifier)', 'native', 'libz.a'))</_TCYMWebViewDefaultZlibArchive>
+      <TCYMWebViewLinuxZlibArchive Condition="'$(TCYMWebViewLinuxZlibArchive)' == ''">$(_TCYMWebViewDefaultZlibArchive)</TCYMWebViewLinuxZlibArchive>
+      <TCYMWebViewLinuxZlibArchive>$([System.IO.Path]::GetFullPath('$(TCYMWebViewLinuxZlibArchive)', '$(MSBuildProjectDirectory)'))</TCYMWebViewLinuxZlibArchive>
+      <!-- 自定义静态库可以同时指定其声明目录；不从任意父路径猜测许可证来源。 -->
+      <TCYMWebViewLinuxZlibNoticesDirectory Condition="'$(TCYMWebViewLinuxZlibNoticesDirectory)' == '' and '$(TCYMWebViewLinuxZlibArchive)' == '$(_TCYMWebViewDefaultZlibArchive)'">$(_TCYMWebViewZlibPackRoot)</TCYMWebViewLinuxZlibNoticesDirectory>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(TCYMWebViewLinuxZlibArchive)')"
+      Text="缺少 Linux zlib 静态库：$(TCYMWebViewLinuxZlibArchive)。请先还原本 Example 的 net10.0/$(RuntimeIdentifier) NativeAOT 构建输入，或设置 TCYMWebViewLinuxZlibArchive 为相同 RID 的兼容 libz.a。" />
+    <ItemGroup>
+      <NativeLibrary Include="$(TCYMWebViewLinuxZlibArchive)" />
+    </ItemGroup>
+    <Message Importance="high" Text="TCYM WebView Example: .NET 8 AotAnywhere Linux zlib = $(TCYMWebViewLinuxZlibArchive)" />
+  </Target>
+
+  <!--
+    SDK 在 SetupOSSpecificProps 中复制 NativeLibrary。将本库移到压缩 shim 后并加引号，
+    同时保留 NativeLibrary 的真实路径，既支持含空格路径，也保留正确的链接输入时间戳。
+  -->
+  <Target Name="TCYMWebViewOrderLinuxZlib" AfterTargets="SetupOSSpecificProps"
+    Condition="'$(_TCYMWebViewNeedsLinuxZlib)' == 'true' and '$(_AotAnywhereDirectLinkActive)' == 'true' and '$(TCYMWebViewLinuxZlibArchive)' != ''">
+    <ItemGroup>
+      <LinkerArg Remove="$(TCYMWebViewLinuxZlibArchive)" />
+      <LinkerArg Include="&quot;$(TCYMWebViewLinuxZlibArchive)&quot;" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 兼容库实际进入原生程序时，保留该 runtime pack 中的完整声明，避免仅复制静态库漏掉来源。 -->
+  <Target Name="TCYMWebViewPublishLinuxZlibNotices" AfterTargets="Publish"
+    Condition="'$(_TCYMWebViewNeedsLinuxZlib)' == 'true' and '$(_AotAnywhereDirectLinkActive)' == 'true' and '$(TCYMWebViewLinuxZlibNoticesDirectory)' != '' and '$(PublishDir)' != ''">
+    <PropertyGroup>
+      <_TCYMWebViewZlibNoticeRoot>$([System.IO.Path]::GetFullPath('$(TCYMWebViewLinuxZlibNoticesDirectory)', '$(MSBuildProjectDirectory)'))</_TCYMWebViewZlibNoticeRoot>
+      <_TCYMWebViewZlibPublishNoticeRoot>$([System.IO.Path]::Combine('$(PublishDir)', 'licenses', 'zlib-net10'))</_TCYMWebViewZlibPublishNoticeRoot>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_TCYMWebViewZlibNoticeRoot)/LICENSE.TXT') or !Exists('$(_TCYMWebViewZlibNoticeRoot)/THIRD-PARTY-NOTICES.TXT')"
+      Text="zlib 构建包的许可声明不完整。请还原对应包，或将 TCYMWebViewLinuxZlibNoticesDirectory 指向兼容库的声明目录（LICENSE.TXT 与 THIRD-PARTY-NOTICES.TXT）。" />
+    <MakeDir Directories="$(_TCYMWebViewZlibPublishNoticeRoot)" />
+    <Copy SourceFiles="$(_TCYMWebViewZlibNoticeRoot)/LICENSE.TXT;$(_TCYMWebViewZlibNoticeRoot)/THIRD-PARTY-NOTICES.TXT"
+      DestinationFolder="$(_TCYMWebViewZlibPublishNoticeRoot)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_TCYMWebViewZlibPublishNoticeRoot)/LICENSE.TXT;$(_TCYMWebViewZlibPublishNoticeRoot)/THIRD-PARTY-NOTICES.TXT" />
+    </ItemGroup>
+  </Target>
+</Project>

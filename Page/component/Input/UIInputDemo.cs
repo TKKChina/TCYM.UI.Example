@@ -151,7 +151,7 @@ namespace TCYM.UI.Example.Page.component.Input
                                     new UIInput
                                     {
                                         Type = UIInputType.Number,
-                                        Placeholder = "仅限数字输入",
+                                        Placeholder = "例如：-12.5",
                                     },
                                 }
                             },
@@ -392,6 +392,23 @@ namespace TCYM.UI.Example.Page.component.Input
                                         Color = ColorHelper.ParseColor("rgba(0,0,0,0.45)"),
                                         FontFamily = UIFontManager.Get("TCYMIconFont"),
                                     }
+                                },
+                            },
+                            new UIInput
+                            {
+                                Value = "D:\\output",
+                                ReadOnly = true,
+                                PrefixInset = 0,
+                                SuffixInset = 0,
+                                Prefix = new UIIcon
+                                {
+                                    Content = "&#xe63f;",
+                                    Style = new DefaultUIStyle { Width = 24, Height = 28, FontSize = 16, FontFamily = UIFontManager.Get("TCYMIconFont") },
+                                },
+                                Suffix = new UIIcon
+                                {
+                                    Content = "...",
+                                    Style = new DefaultUIStyle { Width = 28, Height = 28, FontSize = 16, Color = ColorHelper.ParseColor("rgba(0,0,0,0.45)") },
                                 },
                             },
                         }
